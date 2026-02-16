@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Supi-Riya</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: #000b1a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* --- SPARKLING STARS --- */
+        #star-container {
+            position: fixed; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+        .star {
+            position: absolute; background: white;
+            border-radius: 50%; opacity: 0;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 8px white; }
+        }
+
+        /* --- BACKGROUND ELEMENTS --- */
+        #moon {
+            position: absolute; top: 8%; left: 8%;
+            width: 100px; height: 100px;
+            background: transparent; border-radius: 50%;
+            box-shadow: -20px 10px 0 0 #fffbe0;
+            transform: rotate(-10deg); z-index: 1;
+        }
+
+        /* Shifted Balloon Group Higher */
+        .balloon-group { 
+            position: absolute; 
+            top: 5%; /* Brought group closer to the top */
+            right: 0; 
+            width: 45%; 
+            height: 90%; 
+            z-index: 2; 
+        }
+        
+        .string {
+            position: absolute; width: 1px; height: 600px; /* Longer strings for higher balloons */
+            background: rgba(255, 255, 255, 0.15); transform-origin: top center;
+        }
+
+        #balloon-blue {
+            position: absolute; top: 15%; right: 45%;
+            width: 160px; height: 190px; background: #3498db;
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+        }
+
+        #balloon-pink-gold {
+            position: absolute; top: 5%; right: 8%;
+            width: 240px; height: 270px;
+            background: linear-gradient(to bottom, #ff7b9c 0%, #ff7b9c 35%, #ffda44 35%, #ffda44 65%, #ff7b9c 65%, #ff7b9c 100%);
+            border-radius: 50%;
+        }
+
+        #balloon-white-bottom {
+            position: absolute; top: 35%; right: 15%;
+            width: 190px; height: 210px; background: #ffffff; border-radius: 50%;
+        }
+
+        /* --- INTERACTIVE & ANIMATION --- */
+        #heart-trigger {
+            position: absolute; top: 55%; left: 50%;
+            transform: translate(-50%, -50%); cursor: pointer; z-index: 10;
+        }
+        .heart-shape {
+            background-color: #ff99aa; display: inline-block;
+            height: 30px; position: relative; transform: rotate(-45deg); width: 30px;
+        }
+        .heart-shape:before, .heart-shape:after {
+            content: ""; background-color: inherit; border-radius: 50%; height: 30px; position: absolute; width: 30px;
+        }
+        .heart-shape:before { top: -15px; left: 0; }
+        .heart-shape:after { left: 15px; top: 0; }
+
+        #ground-line {
+            position: absolute; bottom: 15%; left: 15%; width: 60%; height: 2px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        #tree-canvas { position: absolute; bottom: 15%; left: 35%; z-index: 5; }
+
+        /* --- TEXT ALIGNMENT --- */
+        #text-display {
+            position: absolute; top: 40%; left: 5%; width: 40%;
+            display: flex; flex-direction: column; gap: 12px; z-index: 6;
+        }
+        .line { opacity: 0; transition: opacity 0.8s ease; font-weight: bold; white-space: nowrap; }
+        .line.visible { opacity: 1; }
+        .title { font-size: 2.3rem; color: #ff5e78; margin-bottom: 8px; }
+        .sub { font-size: 1rem; line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <audio id="hbd-music" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+    <div id="star-container"></div>
+    <div id="moon"></div>
+
+    <div class="balloon-group">
+        <div class="string" style="top: 25%; right: 54%; transform: rotate(2deg);"></div>
+        <div class="string" style="top: 20%; right: 20%; transform: rotate(-2deg);"></div>
+        <div id="balloon-blue"></div>
+        <div id="balloon-pink-gold"></div>
+        <div id="balloon-white-bottom"></div>
+    </div>
+
+    <div id="ground-line"></div>
+    <div id="heart-trigger" onclick="init()"><div class="heart-shape"></div></div>
+    <canvas id="tree-canvas"></canvas>
+    <div id="text-display"></div>
+
+    <script>
+        // Generate sparkling stars
+        const starContainer = document.getElementById('star-container');
+        for (let i = 0; i < 85; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 'px';
+            star.style.width = size; star.style.height = size;
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.setProperty('--duration', (Math.random() * 3 + 2) + 's');
+            star.style.animationDelay = Math.random() * 5 + 's';
+            starContainer.appendChild(star);
+        }
+
+        const canvas = document.getElementById('tree-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 500; canvas.height = 500;
+        let branchTips = [];
+
+        function init() {
+            document.getElementById('hbd-music').play().catch(() => {});
+            const trigger = document.getElementById('heart-trigger');
+            trigger.style.transition = "all 1.2s ease";
+            trigger.style.top = "85%"; trigger.style.opacity = "0";
+            setTimeout(() => { trigger.style.display = "none"; growTree(); }, 1200);
+        }
+
+        function growTree() {
+            let len = 0;
+            function animate() {
+                if (len < 80) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    branchTips = [];
+                    drawBranch(canvas.width/2, canvas.height, len, 0, 10);
+                    len += 1.2; requestAnimationFrame(animate);
+                } else { spawnHeartLeaves(); }
+            }
+            animate();
+        }
+
+        function drawBranch(x, y, len, angle, w) {
+            ctx.beginPath(); ctx.save();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = w;
+            ctx.translate(x, y); ctx.rotate(angle * Math.PI / 180);
+            ctx.moveTo(0, 0); ctx.lineTo(0, -len); ctx.stroke();
+            if (len < 8) {
+                let m = ctx.getTransform();
+                branchTips.push({x: m.e, y: m.f});
+                ctx.restore(); return;
+            }
+            drawBranch(0, -len, len * 0.75, angle - 25, w * 0.7);
+            drawBranch(0, -len, len * 0.75, angle + 25, w * 0.7);
+            ctx.restore();
+        }
+
+        function spawnHeartLeaves() {
+            let count = 0;
+            const colors = ['#ff4d4d', '#ff85a2', '#ffeb3b', '#ffa726', '#ffffff'];
+            function sprout() {
+                if (count < 280) {
+                    const tip = branchTips[Math.floor(Math.random() * branchTips.length)];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const rx = tip.x + (Math.random() - 0.5) * count * 0.45;
+                    const ry = tip.y + (Math.random() - 0.5) * count * 0.45;
+                    drawHeartLeaf(rx, ry, 6, color);
+                    count++; setTimeout(sprout, 12);
+                } else { showText(); }
+            }
+            sprout();
+        }
+
+        function drawHeartLeaf(x, y, s, color) {
+            ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y);
+            ctx.bezierCurveTo(x, y - s/2, x - s, y - s/2, x - s, y);
+            ctx.bezierCurveTo(x - s, y + s/2, x, y + s, x, y + s);
+            ctx.bezierCurveTo(x, y + s, x + s, y + s/2, x + s, y);
+            ctx.bezierCurveTo(x + s, y - s/2, x, y - s/2, x, y);
+            ctx.fill();
+        }
+
+        function showText() {
+            const data = [
+                {t: "Happy Birthday Supi-Riya", c: "title", color: "#ff6b81"},
+                {t: "May Your journey ahead be smiles and laughters", c: "sub", color: "#ff85a2"},
+                {t: "We got to know eachother round this exact time last year", c: "sub", color: "#ffeb3b"},
+                {t: "You are one diffrent kind a person I have ever met", c: "sub", color: "#ff4d4d"},
+                {t: "You are extroverted outgoing and smart and", c: "sub", color: "#ffa726"},
+                {t: "gosh i can't help but look upto u", c: "sub", color: "#ffa726"},
+                {t: "I hope we remain frnd in future and get to know eachother more", c: "sub", color: "#f06292"}
+            ];
+            const container = document.getElementById('text-display');
+            data.forEach((item, i) => {
+                setTimeout(() => {
+                    const div = document.createElement('div');
+                    div.className = `line ${item.c}`;
+                    div.innerHTML = item.t; div.style.color = item.color;
+                    container.appendChild(div);
+                    setTimeout(() => div.classList.add('visible'), 50);
+                }, i * 2000);
+            });
+        }
+    </script>
+</body>
+</html>
